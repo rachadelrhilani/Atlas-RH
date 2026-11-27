@@ -32,8 +32,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
 @TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:integrationdb;DB_CLOSE_DELAY=-1;MODE=MySQL",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.generate-ddl=true",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
@@ -98,7 +101,7 @@ class HrManagementIntegrationTest {
 
         Long managerId = objectMapper.readTree(managerResult.getResponse().getContentAsString()).get("id").asLong();
 
-        // 3. Créer un Employé rattaché à ce Manager et à ce Département
+
         EmployeeRequestDTO empReq = new EmployeeRequestDTO();
         empReq.setMatricule("EMP-INT-02");
         empReq.setFirstName("Rachad");
@@ -118,7 +121,7 @@ class HrManagementIntegrationTest {
 
         Long employeeId = objectMapper.readTree(empResult.getResponse().getContentAsString()).get("id").asLong();
 
-        // 4. L'employé soumet une demande de congé de 5 jours ouvrés (prochain Lundi au Vendredi)
+
         LocalDate nextMonday = LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
         LocalDate nextFriday = nextMonday.plusDays(4);
 
@@ -139,13 +142,11 @@ class HrManagementIntegrationTest {
 
         Long requestId = objectMapper.readTree(leaveResult.getResponse().getContentAsString()).get("id").asLong();
 
-        // 5. Le Manager consulte les demandes en attente de son équipe
         mockMvc.perform(get("/api/v1/manager/" + managerId + "/pending-requests"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(requestId));
 
-        // 6. Le Manager approuve la demande
         LeaveApprovalDTO approvalDTO = new LeaveApprovalDTO();
         approvalDTO.setStatus(LeaveStatus.APPROUVEE);
         approvalDTO.setManagerComment("Approuvé pour l'équipe.");
