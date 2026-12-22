@@ -192,6 +192,30 @@ L'application est configurable via `application.yaml` ou par injection de variab
 | `DB_PASSWORD` | Mot de passe de la base de données | Défini automatiquement par Docker Compose |
 | `DB_PORT` | Port PostgreSQL exposé sur la machine hôte | `5432` |
 | `APP_PORT` | Port d'écoute HTTP de l'API REST | `8080` |
+| `SONAR_DB_NAME` | Base dédiée à SonarQube | `sonarqube` |
+| `SONAR_DB_USER` | Utilisateur PostgreSQL de SonarQube | `sonar` |
+| `SONAR_DB_PASSWORD` | Mot de passe PostgreSQL de SonarQube (à définir dans `.env`) | Aucun |
+| `SONAR_PORT` | Port HTTP de SonarQube | `9000` |
+| `SONAR_ADMIN_PASSWORD` | Mot de passe administrateur défini lors de la première connexion | À définir |
+| `SONAR_TOKEN` | Jeton d'analyse Maven à créer dans SonarQube | À créer |
+
+### SonarQube et rapport JaCoCo
+
+SonarQube utilise un service PostgreSQL dédié et des volumes persistants. Après avoir renseigné les mots de passe dans `.env`, démarrez la stack avec `docker compose up -d` et ouvrez [http://localhost:9000](http://localhost:9000). À la première connexion, utilisez `admin` / `admin`, changez le mot de passe et stockez-le localement sous `SONAR_ADMIN_PASSWORD`. Créez ensuite un jeton d'analyse de type **User Token** et définissez-le dans `.env` sous `SONAR_TOKEN`.
+
+Le rapport JaCoCo XML est généré pendant la phase Maven `verify` dans `target/site/jacoco/jacoco.xml`, puis importé par SonarQube. Le scanner Maven provisionne son propre JRE 21 ; le projet peut donc continuer à compiler et tester avec son JDK 17 :
+
+```powershell
+$env:SONAR_TOKEN = "votre-jeton"
+.\mvnw.cmd clean verify sonar:sonar
+```
+
+```bash
+export SONAR_TOKEN="votre-jeton"
+./mvnw clean verify sonar:sonar
+```
+
+Après l'analyse, consultez le projet `com.wegrow:hr-management` dans SonarQube pour voir les résultats et la couverture.
 
 ---
 
