@@ -22,6 +22,7 @@ public interface EmployeeMapper {
     @Mapping(target = "equipe", ignore = true)
     @Mapping(target = "contrats", ignore = true)
     @Mapping(target = "demandes", ignore = true)
+    @Mapping(target = "password", ignore = true)
     Employee toEntity(EmployeeRequestDTO dto);
 
     @Mapping(target = "id", ignore = true)
@@ -30,5 +31,6 @@ public interface EmployeeMapper {
     @Mapping(target = "equipe", ignore = true)
     @Mapping(target = "contrats", ignore = true)
     @Mapping(target = "demandes", ignore = true)
+    @Mapping(target = "password", ignore = true)
     void updateEntityFromDto(EmployeeRequestDTO dto, @MappingTarget Employee entity);
 }

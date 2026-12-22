@@ -31,6 +31,9 @@ public class EmployeeRequestDTO {
     @NotNull(message = "Le rôle est obligatoire")
     private Role role;
 
+    @NotBlank(message = "Le mot de passe est obligatoire")
+    private String password;
+
     private Long departmentId;
     private Long managerId;
 }
