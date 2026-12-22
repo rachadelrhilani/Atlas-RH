@@ -1,5 +1,7 @@
 target/
+**/target/
 .git/
+.github/
 .gitignore
 .gitattributes
 .idea/
@@ -12,6 +14,5 @@ target/
 .env
 .env.*
 !.env.example
-Dockerfile
-compose.yaml
-HELP.md
+docker-compose.yml
+readme.md

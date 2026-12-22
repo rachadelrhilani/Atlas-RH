@@ -70,7 +70,7 @@ API REST moderne et robuste conçue avec **Spring Boot 3** et **Java 17**, dédi
 | **Langage** | Java | 17 |
 | **Framework** | Spring Boot | 3.2.4 |
 | **Persistance** | Spring Data JPA / Hibernate | 3.2.4 |
-| **Base de données** | MySQL | 8.0 |
+| **Base de données** | PostgreSQL | 16 |
 | **Migration BDD** | Liquibase | Core |
 | **Mapping DTO/Entités** | MapStruct | 1.5.5.Final |
 | **Productivité** | Lombok | 1.18.30 |
@@ -87,7 +87,7 @@ Le projet adopte une architecture en couches (N-Tiers) standard Spring Boot :
 ```text
 hr-management/
 ├── Dockerfile                             # Image conteneur multi-stage (Maven build -> Alpine JRE)
-├── compose.yaml                           # Orchestration Docker (App + Base MySQL)
+├── docker-compose.yml                     # Orchestration Docker (API + PostgreSQL)
 ├── pom.xml                                # Dépendances Maven et configuration des plugins
 ├── src/
 │   ├── main/
@@ -126,24 +126,28 @@ hr-management/
 
 ### Option 1 : Lancement complet avec Docker Compose (Recommandé)
 
-Cette option instancie automatiquement le serveur de base de données MySQL 8.0, applique les migrations Liquibase et démarre l'application Spring Boot dans des conteneurs isolés :
+Cette option démarre PostgreSQL, applique les migrations Liquibase et lance l'application Spring Boot dans des conteneurs isolés :
 
 ```bash
 # 1. Cloner ou se positionner dans le répertoire du projet
 cd hr-management
 
-# 2. Lancer les services en arrière-plan
-docker compose up --build -d
+# 2. Créer le fichier local de configuration (à ne pas versionner)
+cp .env.example .env
+# Puis définir un mot de passe PostgreSQL fort dans .env
 
-# 3. Vérifier l'état des conteneurs
+# 3. Lancer l'API et PostgreSQL en arrière-plan
+docker compose up -d
+
+# 4. Vérifier l'état des conteneurs
 docker compose ps
 
-# 4. Consulter les logs de l'application
+# 5. Consulter les logs de l'application
 docker compose logs -f app
 ```
 
 L'application sera accessible sur : `http://localhost:8080`.  
-La base de données MySQL sera exposée sur l'hôte sur le port `3308`.
+PostgreSQL sera exposé sur le port `5432` par défaut. Après modification du code ou du Dockerfile, reconstruire avec `docker compose up --build -d`.
 
 Pour arrêter les conteneurs :
 ```bash
@@ -156,11 +160,11 @@ docker compose down
 
 Si vous souhaitez exécuter l'application en local (pour le développement ou le débogage) :
 
-1. **Démarrer uniquement la base de données MySQL via Docker** :
+1. **Créer `.env` comme indiqué ci-dessus, puis démarrer PostgreSQL** :
    ```bash
    docker compose up -d db
    ```
-   *(La base sera disponible sur `localhost:3308` avec l'utilisateur `hr_user` et le mot de passe `hr_password`).*
+   *(La base sera disponible sur `localhost:5432` avec les identifiants configurés dans `.env`.)*
 
 2. **Compiler et exécuter l'application** :
    - Sous Linux / macOS :
@@ -180,13 +184,14 @@ L'application est configurable via `application.yaml` ou par injection de variab
 
 | Variable | Description | Valeur par défaut |
 | :--- | :--- | :--- |
-| `DB_URL` | URL JDBC de connexion à MySQL | `jdbc:mysql://localhost:3308/hr_db?...` |
-| `DB_USERNAME` | Nom d'utilisateur de la base de données | `hr_user` |
-| `DB_PASSWORD` | Mot de passe de la base de données | `hr_password` |
-| `DB_PORT` | Port exposé pour MySQL sur la machine hôte | `3308` |
+| `POSTGRES_DB` | Nom de la base PostgreSQL | `atlasrh` |
+| `POSTGRES_USER` | Utilisateur PostgreSQL | `atlasrh` |
+| `POSTGRES_PASSWORD` | Mot de passe PostgreSQL (à définir dans `.env`) | Aucun |
+| `DB_URL` | URL JDBC de connexion | Définie automatiquement par Docker Compose |
+| `DB_USERNAME` | Nom d'utilisateur de la base de données | `atlasrh` |
+| `DB_PASSWORD` | Mot de passe de la base de données | Défini automatiquement par Docker Compose |
+| `DB_PORT` | Port PostgreSQL exposé sur la machine hôte | `5432` |
 | `APP_PORT` | Port d'écoute HTTP de l'API REST | `8080` |
-| `MYSQL_ROOT_PASSWORD` | Mot de passe root du conteneur MySQL | `rootpassword` |
-| `MYSQL_DATABASE` | Nom de la base de données créée | `hr_db` |
 
 ---
 
