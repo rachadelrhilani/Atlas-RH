@@ -3,3 +3,6 @@ databaseChangeLog:
       file: db/changelog/changes/001-initial-schema.yaml
   - include:
       file: db/changelog/changes/002-demo-data.yaml
+
+  - include:
+      file: db/changelog/003-add-password-and-seed-rh.yaml
