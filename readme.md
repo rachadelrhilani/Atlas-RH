@@ -13,6 +13,7 @@ API REST moderne et robuste conçue avec **Spring Boot 3** et **Java 17**, dédi
 - [Installation et Démarrage](#-installation-et-démarrage)
   - [Option 1 : Lancement complet avec Docker Compose (Recommandé)](#option-1--lancement-complet-avec-docker-compose-recommandé)
   - [Option 2 : Exécution locale avec Maven](#option-2--exécution-locale-avec-maven)
+- [Jenkins et Credentials](#-jenkins-et-credentials)
 - [Configuration et Variables d'Environnement](#-configuration-et-variables-denvironnement)
 - [Documentation de l'API (Swagger / OpenAPI)](#-documentation-de-lapi-swagger--openapi)
 - [Récapitulatif des Endpoints](#-récapitulatif-des-endpoints)
@@ -174,6 +175,35 @@ Si vous souhaitez exécuter l'application en local (pour le développement ou le
 
 ---
 
+## 🔐 Jenkins et Credentials
+
+Le service Jenkins utilise Java 17, Maven et le client Docker. Son volume `jenkins_home`
+conserve sa configuration et ses Credentials. Le socket Docker de l'hôte est monté pour
+permettre au pipeline de construire et publier l'image ; l'accès à ce socket donne au
+pipeline des privilèges élevés sur l'hôte.
+
+1. Démarrer Jenkins :
+   ```bash
+   docker compose up --build -d jenkins
+   ```
+   Ouvrir [http://localhost:8081](http://localhost:8081) et suivre l'assistant de
+   première configuration Jenkins. Le port peut être modifié avec `JENKINS_PORT`.
+2. Dans **Manage Jenkins > Credentials > System > Global credentials**, ajouter :
+   - `sonarqube-token` : type **Secret text**, contenant le token SonarQube.
+   - `dockerhub-credentials` : type **Username with password**, avec le nom
+     d'utilisateur Docker Hub et son access token comme mot de passe.
+3. Dans **Manage Jenkins > System**, ajouter un serveur SonarQube nommé exactement
+   `SonarQube` et lui associer le credential `sonarqube-token`.
+4. Créer un pipeline Jenkins depuis le dépôt, en utilisant le `Jenkinsfile` à sa racine.
+   Le pipeline teste et analyse le projet, puis publie
+   `<utilisateur-dockerhub>/hr-management:<numéro-de-build>`.
+
+Ne jamais ajouter les tokens au dépôt ou aux fichiers Compose. Sous Linux, si le socket
+Docker n'est pas accessible au groupe `999`, définir `DOCKER_GID` avec le GID du groupe
+Docker de l'hôte avant de démarrer le service.
+
+---
+
 ## 🔧 Configuration et Variables d'Environnement
 
 L'application est configurable via `application.yaml` ou par injection de variables d'environnement :
@@ -185,6 +215,8 @@ L'application est configurable via `application.yaml` ou par injection de variab
 | `DB_PASSWORD` | Mot de passe de la base de données | `hr_password` |
 | `DB_PORT` | Port exposé pour MySQL sur la machine hôte | `3308` |
 | `APP_PORT` | Port d'écoute HTTP de l'API REST | `8080` |
+| `JENKINS_PORT` | Port HTTP de Jenkins sur l'hôte | `8081` |
+| `DOCKER_GID` | GID du groupe autorisé à accéder au socket Docker | `999` |
 | `MYSQL_ROOT_PASSWORD` | Mot de passe root du conteneur MySQL | `rootpassword` |
 | `MYSQL_DATABASE` | Nom de la base de données créée | `hr_db` |
 

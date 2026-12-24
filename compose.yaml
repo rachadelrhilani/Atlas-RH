@@ -40,5 +40,27 @@ services:
     ports:
       - "${APP_PORT:-8080}:8080"
 
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile.jenkins
+    container_name: hr_jenkins
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    group_add:
+      - "${DOCKER_GID:-999}"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-hr_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${MYSQL_USER:-hr_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-hr_password}
+    ports:
+      - "${JENKINS_PORT:-8081}:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
 volumes:
   mysql_data:
+  jenkins_home:
