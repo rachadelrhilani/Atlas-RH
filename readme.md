@@ -194,9 +194,13 @@ pipeline des privilèges élevés sur l'hôte.
      d'utilisateur Docker Hub et son access token comme mot de passe.
 3. Dans **Manage Jenkins > System**, ajouter un serveur SonarQube nommé exactement
    `SonarQube` et lui associer le credential `sonarqube-token`.
-4. Créer un pipeline Jenkins depuis le dépôt, en utilisant le `Jenkinsfile` à sa racine.
-   Le pipeline teste et analyse le projet, puis publie
-   `<utilisateur-dockerhub>/hr-management:<numéro-de-build>`.
+4. Créer un **Multibranch Pipeline** Jenkins depuis le dépôt, en utilisant le `Jenkinsfile`
+   à sa racine.
+   Le pipeline exécute les tests et `verify`, archive le rapport JaCoCo, lance l'analyse
+   SonarQube et attend une Quality Gate réussie avant de construire l'image Docker.
+   Seule la branche `main` publie sur Docker Hub les tags
+   `<utilisateur-dockerhub>/hr-management:latest` et
+   `<utilisateur-dockerhub>/hr-management:<commit-id>`.
 
 Ne jamais ajouter les tokens au dépôt ou aux fichiers Compose. Sous Linux, si le socket
 Docker n'est pas accessible au groupe `999`, définir `DOCKER_GID` avec le GID du groupe

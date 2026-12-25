@@ -8,6 +8,12 @@ pipeline {
             }
         }
 
+        stage('Archive JaCoCo report') {
+            steps {
+                archiveArtifacts artifacts: 'target/site/jacoco/**', fingerprint: true
+            }
+        }
+
         stage('SonarQube analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
@@ -16,7 +22,24 @@ pipeline {
             }
         }
 
-        stage('Build and push Docker image') {
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Build Docker image') {
+            steps {
+                sh 'docker build --tag "hr-management:$GIT_COMMIT" .'
+            }
+        }
+
+        stage('Push Docker Hub image') {
+            when {
+                branch 'main'
+            }
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-credentials',
@@ -32,8 +55,10 @@ pipeline {
                         }
                         trap cleanup EXIT
                         printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
-                        docker build --tag "$DOCKERHUB_USERNAME/hr-management:$BUILD_NUMBER" .
-                        docker push "$DOCKERHUB_USERNAME/hr-management:$BUILD_NUMBER"
+                        docker tag "hr-management:$GIT_COMMIT" "$DOCKERHUB_USERNAME/hr-management:latest"
+                        docker tag "hr-management:$GIT_COMMIT" "$DOCKERHUB_USERNAME/hr-management:$GIT_COMMIT"
+                        docker push "$DOCKERHUB_USERNAME/hr-management:latest"
+                        docker push "$DOCKERHUB_USERNAME/hr-management:$GIT_COMMIT"
                     '''
                 }
             }
