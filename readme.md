@@ -196,6 +196,8 @@ pipeline des privilèges élevés sur l'hôte.
    `SonarQube` et lui associer le credential `sonarqube-token`.
 4. Créer un **Multibranch Pipeline** Jenkins depuis le dépôt, en utilisant le `Jenkinsfile`
    à sa racine.
+   Le SCM est vérifié automatiquement toutes les deux minutes; configurez l'URL du dépôt
+   GitHub et les credentials de lecture dans la configuration du Multibranch Pipeline.
    Le pipeline exécute les tests et `verify`, archive le rapport JaCoCo, lance l'analyse
    SonarQube et attend une Quality Gate réussie avant de construire l'image Docker.
    Seule la branche `main` publie sur Docker Hub les tags
