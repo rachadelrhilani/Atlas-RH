@@ -65,6 +65,7 @@ class EmployeeRepositoryTest {
                 .email("karim@wegrow.com")
                 .hireDate(LocalDate.of(2022, 1, 10))
                 .role(Role.MANAGER)
+                .password("$2a$10$testHashForRepositoryTestsOnly000000000000000000000000")
                 .department(itDept)
                 .build();
         entityManager.persist(manager);
@@ -76,6 +77,7 @@ class EmployeeRepositoryTest {
                 .email("rachad@wegrow.com")
                 .hireDate(LocalDate.of(2024, 3, 1))
                 .role(Role.EMPLOYE)
+                .password("$2a$10$testHashForRepositoryTestsOnly000000000000000000000000")
                 .department(itDept)
                 .manager(manager)
                 .build();
@@ -88,6 +90,7 @@ class EmployeeRepositoryTest {
                 .email("sara@wegrow.com")
                 .hireDate(LocalDate.of(2023, 6, 15))
                 .role(Role.EMPLOYE)
+                .password("$2a$10$testHashForRepositoryTestsOnly000000000000000000000000")
                 .department(hrDept)
                 .manager(manager)
                 .build();
@@ -100,6 +103,7 @@ class EmployeeRepositoryTest {
                 .email("youssef@wegrow.com")
                 .hireDate(LocalDate.of(2025, 2, 1))
                 .role(Role.EMPLOYE)
+                .password("$2a$10$testHashForRepositoryTestsOnly000000000000000000000000")
                 .department(itDept)
                 .build();
         entityManager.persist(emp3);

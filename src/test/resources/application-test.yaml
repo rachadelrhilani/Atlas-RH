@@ -12,3 +12,7 @@ spring:
     show-sql: true
   liquibase:
     enabled: false
+
+jwt:
+  secret: test-secret-key-at-least-32-characters-long-for-tests
+  expiration: 86400000

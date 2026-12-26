@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @TestPropertySource(properties = {
         "spring.datasource.url=jdbc:h2:mem:integrationdb;DB_CLOSE_DELAY=-1;MODE=MySQL",
         "spring.datasource.driver-class-name=org.h2.Driver",
@@ -40,7 +40,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.generate-ddl=true",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-        "spring.liquibase.enabled=false"
+        "spring.liquibase.enabled=false",
+        "jwt.secret=integration-test-secret-key-at-least-32-characters-long",
+        "jwt.expiration=86400000"
 })
 @Transactional
 class HrManagementIntegrationTest {
@@ -91,6 +93,7 @@ class HrManagementIntegrationTest {
         managerReq.setPosition("Tech Lead");
         managerReq.setHireDate(LocalDate.of(2022, 1, 10));
         managerReq.setRole(Role.MANAGER);
+        managerReq.setPassword("Manager@123");
         managerReq.setDepartmentId(departmentId);
 
         MvcResult managerResult = mockMvc.perform(post("/api/v1/employees")
@@ -110,6 +113,7 @@ class HrManagementIntegrationTest {
         empReq.setPosition("Développeur Full-Stack");
         empReq.setHireDate(LocalDate.of(2024, 6, 1));
         empReq.setRole(Role.EMPLOYE);
+        empReq.setPassword("Employe@123");
         empReq.setDepartmentId(departmentId);
         empReq.setManagerId(managerId);
 
@@ -192,6 +196,7 @@ class HrManagementIntegrationTest {
         empReq.setPosition("Contrôleuse de gestion");
         empReq.setHireDate(LocalDate.of(2023, 9, 1));
         empReq.setRole(Role.EMPLOYE);
+        empReq.setPassword("Employe@123");
         empReq.setDepartmentId(departmentId);
 
         mockMvc.perform(post("/api/v1/employees")

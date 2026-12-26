@@ -6,12 +6,15 @@ import com.wegrow.hr_management.dto.response.EmployeeResponseDTO;
 import com.wegrow.hr_management.exception.ResourceAlreadyExistsException;
 import com.wegrow.hr_management.exception.ResourceNotFoundException;
 import com.wegrow.hr_management.model.Role;
+import com.wegrow.hr_management.security.CustomUserDetailsService;
 import com.wegrow.hr_management.service.EmployeeService;
+import com.wegrow.hr_management.service.impl.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
@@ -31,7 +34,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(EmployeeController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class EmployeeControllerTest {
+
+    @MockBean
+    private JwtService jwtService;
+
+    @MockBean
+    private CustomUserDetailsService customUserDetailsService;
 
     @Autowired
     private MockMvc mockMvc;
@@ -55,6 +65,7 @@ class EmployeeControllerTest {
         validRequestDTO.setPosition("Développeur Full-Stack Java");
         validRequestDTO.setHireDate(LocalDate.of(2025, 1, 15));
         validRequestDTO.setRole(Role.EMPLOYE);
+        validRequestDTO.setPassword("Password@123");
         validRequestDTO.setDepartmentId(1L);
         validRequestDTO.setManagerId(2L);
 

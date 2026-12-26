@@ -50,6 +50,7 @@ class OtherRepositoriesTest {
                 .email("omar@wegrow.com")
                 .hireDate(LocalDate.now())
                 .role(Role.EMPLOYE)
+                .password("$2a$10$testHashForRepositoryTestsOnly000000000000000000000000")
                 .build();
         entityManager.persist(emp);
 

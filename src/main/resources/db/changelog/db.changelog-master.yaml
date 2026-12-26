@@ -5,4 +5,4 @@ databaseChangeLog:
       file: db/changelog/changes/002-demo-data.yaml
 
   - include:
-      file: db/changelog/003-add-password-and-seed-rh.yaml
+      file: db/changelog/changes/003-add-password-and-seed-rh.yaml

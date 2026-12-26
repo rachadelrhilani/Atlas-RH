@@ -10,8 +10,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -45,15 +43,15 @@ public class SecurityConfig {
                 ).permitAll()
 
                 // Rôle RH : Départements, employés et contrats (US1 à US3)
-                .requestMatchers("/api/departements/**", "/api/employes/**", "/api/contrats/**")
+                .requestMatchers("/api/v1/departments/**", "/api/v1/employees/**", "/api/v1/contracts/**")
                 .hasRole("RH")
 
                 // Rôle MANAGER : Voir et décider les demandes de congé de son équipe (US4)
-                .requestMatchers("/api/manager/conges/**")
+                .requestMatchers("/api/v1/manager/**")
                 .hasRole("MANAGER")
 
                 // Rôle EMPLOYE : Ses demandes, son solde et son ancienneté (US5 et US6)
-                .requestMatchers("/api/employe/conges/**")
+                .requestMatchers("/api/v1/employee-portal/**")
                 .hasRole("EMPLOYE")
 
                 // Toute autre requête nécessite d'être authentifié
@@ -63,12 +61,6 @@ public class SecurityConfig {
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
-    }
-
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        // Exigence du brief : mots de passe hachés avec BCrypt
-        return new BCryptPasswordEncoder();
     }
 
     @Bean

@@ -5,12 +5,15 @@ import com.wegrow.hr_management.dto.request.DepartmentRequestDTO;
 import com.wegrow.hr_management.dto.response.DepartmentResponseDTO;
 import com.wegrow.hr_management.exception.ResourceAlreadyExistsException;
 import com.wegrow.hr_management.exception.ResourceNotFoundException;
+import com.wegrow.hr_management.security.CustomUserDetailsService;
 import com.wegrow.hr_management.service.DepartmentService;
+import com.wegrow.hr_management.service.impl.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
@@ -29,7 +32,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(DepartmentController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class DepartmentControllerTest {
+
+    @MockBean
+    private JwtService jwtService;
+
+    @MockBean
+    private CustomUserDetailsService customUserDetailsService;
 
     @Autowired
     private MockMvc mockMvc;

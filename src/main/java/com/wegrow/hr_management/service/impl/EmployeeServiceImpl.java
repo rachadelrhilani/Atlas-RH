@@ -16,6 +16,7 @@ import com.wegrow.hr_management.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,17 +38,20 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final LeaveTypeRepository leaveTypeRepository;
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeMapper employeeMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public EmployeeServiceImpl(EmployeeRepository employeeRepository,
             DepartmentRepository departmentRepository,
             LeaveTypeRepository leaveTypeRepository,
             LeaveRequestRepository leaveRequestRepository,
-            EmployeeMapper employeeMapper) {
+            EmployeeMapper employeeMapper,
+            PasswordEncoder passwordEncoder) {
         this.employeeRepository = employeeRepository;
         this.departmentRepository = departmentRepository;
         this.leaveTypeRepository = leaveTypeRepository;
         this.leaveRequestRepository = leaveRequestRepository;
         this.employeeMapper = employeeMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -91,6 +95,10 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         Employee employee = employeeMapper.toEntity(dto);
 
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            employee.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
+
         if (dto.getDepartmentId() != null) {
             Department dept = departmentRepository.findById(dto.getDepartmentId())
                     .orElseThrow(() -> new ResourceNotFoundException(
@@ -129,6 +137,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
 
         employeeMapper.updateEntityFromDto(dto, employee);
+
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            employee.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
 
         if (dto.getDepartmentId() != null) {
             Department dept = departmentRepository.findById(dto.getDepartmentId())
