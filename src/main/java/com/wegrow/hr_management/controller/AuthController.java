@@ -5,6 +5,9 @@ import com.wegrow.hr_management.dto.request.LoginRequest;
 import com.wegrow.hr_management.model.Employee;
 import com.wegrow.hr_management.repository.EmployeeRepository;
 import com.wegrow.hr_management.service.impl.JwtService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "Authentification", description = "Connexion et génération du token JWT")
+@SecurityRequirements
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -33,6 +38,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Connexion", description = "Authentifie l'employé et retourne un token JWT à utiliser dans le bouton Authorize.")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.password())
