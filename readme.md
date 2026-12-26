@@ -13,6 +13,7 @@ API REST moderne et robuste conçue avec **Spring Boot 3** et **Java 17**, dédi
 - [Installation et Démarrage](#-installation-et-démarrage)
   - [Option 1 : Lancement complet avec Docker Compose (Recommandé)](#option-1--lancement-complet-avec-docker-compose-recommandé)
   - [Option 2 : Exécution locale avec Maven](#option-2--exécution-locale-avec-maven)
+- [Jenkins et Credentials](#-jenkins-et-credentials)
 - [Configuration et Variables d'Environnement](#-configuration-et-variables-denvironnement)
 - [Documentation de l'API (Swagger / OpenAPI)](#-documentation-de-lapi-swagger--openapi)
 - [Récapitulatif des Endpoints](#-récapitulatif-des-endpoints)
@@ -175,6 +176,42 @@ Si vous souhaitez exécuter l'application en local (pour le développement ou le
      ```cmd
      mvnw.cmd spring-boot:run
      ```
+
+---
+
+## 🔐 Jenkins et Credentials
+
+Le service Jenkins utilise Java 17, Maven et le client Docker. Son volume `jenkins_home`
+conserve sa configuration et ses Credentials. Le socket Docker de l'hôte est monté pour
+permettre au pipeline de construire et publier l'image ; l'accès à ce socket donne au
+pipeline des privilèges élevés sur l'hôte.
+
+1. Démarrer Jenkins :
+   ```bash
+   docker compose up --build -d jenkins
+   ```
+   Ouvrir [http://localhost:8081](http://localhost:8081) et suivre l'assistant de
+   première configuration Jenkins. Le port peut être modifié avec `JENKINS_PORT`.
+2. Dans **Manage Jenkins > Credentials > System > Global credentials**, ajouter :
+   - `sonarqube-token` : type **Secret text**, contenant le token SonarQube.
+   - `dockerhub-credentials` : type **Username with password**, avec le nom
+     d'utilisateur Docker Hub et son access token comme mot de passe.
+3. Dans **Manage Jenkins > System**, ajouter un serveur SonarQube nommé exactement
+   `SonarQube` et lui associer le credential `sonarqube-token`.
+4. Créer un **Multibranch Pipeline** Jenkins depuis le dépôt, en utilisant le `Jenkinsfile`
+   à sa racine.
+   Le SCM est vérifié automatiquement toutes les deux minutes; configurez l'URL du dépôt
+   GitHub et les credentials de lecture dans la configuration du Multibranch Pipeline.
+   Le déroulé de démonstration de 45 minutes est décrit dans [DEMO_PIPELINE.md](DEMO_PIPELINE.md).
+   Le pipeline exécute les tests et `verify`, archive le rapport JaCoCo, lance l'analyse
+   SonarQube et attend une Quality Gate réussie avant de construire l'image Docker.
+   Seule la branche `main` publie sur Docker Hub les tags
+   `<utilisateur-dockerhub>/hr-management:latest` et
+   `<utilisateur-dockerhub>/hr-management:<commit-id>`.
+
+Ne jamais ajouter les tokens au dépôt ou aux fichiers Compose. Sous Linux, si le socket
+Docker n'est pas accessible au groupe `999`, définir `DOCKER_GID` avec le GID du groupe
+Docker de l'hôte avant de démarrer le service.
 
 ---
 

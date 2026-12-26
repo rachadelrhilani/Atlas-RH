@@ -51,6 +51,7 @@ class LeaveRequestRepositoryTest {
                 .email("youssef.b@wegrow.com")
                 .hireDate(LocalDate.of(2024, 1, 1))
                 .role(Role.EMPLOYE)
+                .password("$2a$10$testHashForRepositoryTestsOnly000000000000000000000000")
                 .build();
         entityManager.persist(emp1);
 
@@ -61,6 +62,7 @@ class LeaveRequestRepositoryTest {
                 .email("salma.t@wegrow.com")
                 .hireDate(LocalDate.of(2024, 5, 1))
                 .role(Role.EMPLOYE)
+                .password("$2a$10$testHashForRepositoryTestsOnly000000000000000000000000")
                 .build();
         entityManager.persist(emp2);
 
