@@ -149,6 +149,49 @@ class SecurityAccessTest {
     }
 
     @Test
+    @DisplayName("POST /auth/login - Retourne 401 avec un email inconnu")
+    void login_WithUnknownEmail_Returns401() throws Exception {
+        LoginRequest request = new LoginRequest("inconnu@wegrow.com", PASSWORD);
+
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    @DisplayName("POST /auth/login - Retourne 400 si les champs sont manquants")
+    void login_WithInvalidPayload_Returns400() throws Exception {
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"\",\"password\":\"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.email").exists())
+                .andExpect(jsonPath("$.password").exists());
+    }
+
+    @Test
+    @DisplayName("POST /auth/login - Retourne le bon rôle pour MANAGER et EMPLOYE")
+    void login_WithManagerAndEmployeeAccounts_ReturnsMatchingRoles() throws Exception {
+        LoginRequest managerRequest = new LoginRequest(manager.getEmail(), PASSWORD);
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(managerRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("MANAGER"))
+                .andExpect(jsonPath("$.token").isNotEmpty());
+
+        LoginRequest employeeRequest = new LoginRequest(employe.getEmail(), PASSWORD);
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(employeeRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("EMPLOYE"))
+                .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
     @DisplayName("401 - Accès à un endpoint protégé sans token")
     void protectedEndpoint_WithoutToken_Returns401() throws Exception {
         mockMvc.perform(get("/api/v1/departments"))
@@ -161,6 +204,23 @@ class SecurityAccessTest {
     void protectedEndpoint_WithInvalidToken_Returns401() throws Exception {
         mockMvc.perform(get("/api/v1/departments")
                         .header("Authorization", "Bearer token.invalide.signature"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("401 - Accès avec un token signé par une autre clé (signature invalide)")
+    void protectedEndpoint_WithWrongSignatureToken_Returns401() throws Exception {
+        SecretKey otherKey = Keys.hmacShaKeyFor(
+                "another-security-test-secret-key-at-least-32-characters".getBytes(StandardCharsets.UTF_8));
+        String forgedToken = Jwts.builder()
+                .subject(rh.getEmail())
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 3600000))
+                .signWith(otherKey)
+                .compact();
+
+        mockMvc.perform(get("/api/v1/departments")
+                        .header("Authorization", "Bearer " + forgedToken))
                 .andExpect(status().isUnauthorized());
     }
 
