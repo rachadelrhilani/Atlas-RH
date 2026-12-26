@@ -198,6 +198,7 @@ pipeline des privilèges élevés sur l'hôte.
    à sa racine.
    Le SCM est vérifié automatiquement toutes les deux minutes; configurez l'URL du dépôt
    GitHub et les credentials de lecture dans la configuration du Multibranch Pipeline.
+   Le déroulé de démonstration de 45 minutes est décrit dans [DEMO_PIPELINE.md](DEMO_PIPELINE.md).
    Le pipeline exécute les tests et `verify`, archive le rapport JaCoCo, lance l'analyse
    SonarQube et attend une Quality Gate réussie avant de construire l'image Docker.
    Seule la branche `main` publie sur Docker Hub les tags
